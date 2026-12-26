@@ -31,6 +31,8 @@ test('answers: numbers, text and near misses', () => {
   assert.ok(!check({ a: ['0'] }, ''));
   assert.ok(!check({ a: ['0'] }, 'x'));
   assert.ok(!check({ a: ['49'] }, '48'));
+  assert.ok(check({ a: ['2.5'] }, '5/2') && check({ a: ['-0.1'] }, '-1/10') && !check({ a: ['0'] }, '0/0'));
+  assert.ok(!check({ a: ['no_grad'] }, 'grad'));
   assert.ok(check({ opts: ['x', 'y'], a: 0 }, 0));
 });
 

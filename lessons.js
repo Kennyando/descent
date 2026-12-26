@@ -19,7 +19,7 @@ X.shape[0]       # → 3
 X[:, 1]          # → [10 20 60]
 X[0]             # → [ 1 10]
 X.T.shape        # → (2, 3)</pre><p><code>:</code> means "all of them", so <code>X[:, 1]</code> is every row of column 1. <code>.T</code> swaps rows and columns, like <code>t(X)</code> in R.</p>
-<p><b>axis=0 goes down the rows and gives one answer per column.</b> Leave it out to get one answer for the whole table.</p><pre>X.mean(axis=0)   # → [ 2. 30.]
+<p><b>axis=0 goes down the rows and gives one answer per column.</b> Leave it out to get one answer for the whole table. A way to remember it: the size at position 0 disappears, so (<b>3</b>, 2) becomes (2,).</p><pre>X.mean(axis=0)   # → [ 2. 30.]
 X.sum(axis=0)    # → [ 6 90]
 X.sum()          # → 96</pre>` },
     { h: 'Matrix multiplication: @', b: `<p><code>*</code> multiplies matching elements. <code>@</code> is R's <code>%*%</code>: for each row, multiply by the weights and add up.</p><pre>w = np.array([2, 0.5])
@@ -56,6 +56,7 @@ assert mse(y, y) == 0, "perfect predictions"</pre>
     { id: '0d', q: '<p>What does this print?</p><pre>a = np.array([1, 2])\nb = a\nb += 10\nprint(a[0])</pre>', a: ['11'], why: '<code>b</code> is the same array as <code>a</code>, and <code>+=</code> changes it in place. <code>b = a.copy()</code> would have kept <code>a</code> safe.' },
     { id: '0e', q: '<p>What does this print?</p><pre>v = np.array([3, -1, 4])\nprint((v > 0).sum())</pre>', a: ['2'], why: 'The comparison gives [True, False, True], and True counts as 1.' },
     { id: '0f', q: '<p><code>X</code> is (50, 3) and <code>e</code> is (50,). Which one runs and gives one number per feature?</p>', opts: ['<code>X.T @ e</code>', '<code>X @ e</code>', '<code>X * e</code>', '<code>e.T @ X.T</code>'], a: 0, why: '(3, 50) @ (50,) gives (3,). This exact step is in the gradient formula.' },
+    { id: '0g', q: '<p>What does this print?</p><pre>X = np.array([[1, 2], [3, 4], [5, 6]])\nprint(X.sum(axis=0)[1])</pre>', a: ['12'], why: 'axis=0 adds down each column, giving [9 12]. Position 1 is 12.' },
   ] },
 { id: 1, title: 'What you already know', goal: 'A quick check on the BT1101 ideas that deep learning is built from.',
   parts: [
@@ -64,7 +65,7 @@ assert mse(y, y) == 0, "perfect predictions"</pre>
 <tr><td>Coefficients β₁, β₂…</td><td>Weights w</td></tr><tr><td>Intercept β₀</td><td>Bias b</td></tr>
 <tr><td>Predictor columns</td><td>Features, or inputs</td></tr><tr><td>Sum of squared residuals</td><td>A loss function</td></tr>
 <tr><td>Logistic regression</td><td>One neuron with a sigmoid</td></tr><tr><td>Interaction terms you add by hand</td><td>Interactions the hidden layers learn</td></tr></table>` },
-    { h: 'How to use the quiz', b: `<p>Answer without looking anything up. If you miss one, read the explanation. It will come back in your reviews. If you miss more than three, reread that BT1101 handout before lesson 3.</p>` },
+    { h: 'How to use the quiz', b: `<p>Answer without looking anything up. If you miss one, read the explanation. It will come back in your reviews. You don't need your BT1101 notes: the explanations here are enough to carry on.</p>` },
   ],
   qs: [
     { id: '1a', q: '<p>A model predicts exam score as <code>40 + 5 × hours</code>. What does it predict for 6 hours?</p>', a: ['70'], why: '40 + 5 × 6 = 70. Here 40 is the intercept (bias) and 5 is the slope (weight).' },
@@ -101,6 +102,9 @@ assert mse(y, y) == 0, "perfect predictions"</pre>
     { h: 'Flexible models memorise', b: `<p>With enough parameters, a model can pass through every training point, noise included. The clue is often very large weights that cancel each other out between the points.</p>` },
     { h: 'Ridge adds a price', b: `<p class="eq">loss = MSE + λ × (w₁² + w₂² + …)</p><p>λ (lambda) sets the price. With λ = 0 you get ordinary regression. As λ grows, the weights shrink towards zero and the curve gets smoother. Too large, and the model underfits.</p>
 <p>λ is a <b>hyperparameter</b>: you choose it, and training does not change it. Pick the value with the lowest <b>validation</b> error. On training error alone, λ = 0 always wins.</p>`, viz: 'ridge' },
+    { h: 'The formula behind it', b: `<p>With scaled features, the best weights solve this set of equations. Exercise 3 uses it:</p><p class="eq">(XᵀX/n + λI) w = Xᵀ(y − b)/n</p>
+<p><b>Without λ</b>, this is what <code>lm()</code> solves. Xᵀ(y − b) measures how strongly each feature moves with y, and XᵀX accounts for features that overlap.</p>
+<p><b>λI</b> adds λ to the diagonal. With one scaled feature it becomes w = (slope without penalty) / (1 + λ). So λ = 1 halves the weight.</p><p>You don't need to derive this. Knowing what each part does is enough.</p>` },
     { h: 'Two practical rules', b: `<p><b>Scale your features first.</b> Duration in seconds needs a tiny weight and duration in hours a big one, so the penalty would treat them differently for no good reason.</p><p><b>Do not penalise the bias.</b> It only sets the overall level.</p>
 <p>In scikit-learn, <code>Ridge(alpha=…)</code> uses the <i>sum</i> of squared errors, so its alpha is not on the same scale as λ here. In neural networks the same idea is called <b>weight decay</b>.</p>` },
     { h: 'Why it matters for your predictor', b: `<p>Ridge will be your baseline. If a neural network cannot beat it on unseen videos, use ridge.</p>` },
@@ -119,7 +123,12 @@ assert mse(y, y) == 0, "perfect predictions"</pre>
     { h: 'Why not use a formula?', b: `<p>Linear regression has an exact formula for the best weights. Neural networks do not. So we start somewhere and improve step by step.</p>` },
     { h: 'The rule', b: `<p>The <b>gradient</b> is the slope of the loss for each parameter. It points uphill, so step the other way:</p><p class="eq">w ← w − η × ∂L/∂w</p><p>η (eta) is the <b>learning rate</b>, or step size. Near the bottom the slope gets small, so the steps shrink by themselves.</p>` },
     { h: 'Try breaking it', b: `<p>This loss is (w − 3)², so the best w is 3. Try learning rates of 0.02, 0.1, 0.9 and 1.04.</p>`, viz: 'gd' },
-    { h: 'The gradient for regression', b: `<p>With error e = ŷ − y for each row:</p><p class="eq">∂L/∂w = (2/n) Xᵀe  and  ∂L/∂b = 2 × average(e)</p><p>In words: a weight changes most when its feature is large on the rows where the model is most wrong.</p>
+    { h: 'The gradient for regression', b: `<p>With error e = ŷ − y for each row:</p><p class="eq">∂L/∂w = (2/n) Xᵀe  and  ∂L/∂b = 2 × average(e)</p><p>The 2 comes from squaring: the slope of e² is 2e.</p>
+<p><b>By hand.</b> Two rows with x = 1 and 2, targets 3 and 5, starting from w = 0 and b = 0:</p>
+<table><tr><th>x</th><th>y</th><th>ŷ</th><th>e = ŷ − y</th><th>x × e</th></tr><tr><td>1</td><td>3</td><td>0</td><td>−3</td><td>−3</td></tr><tr><td>2</td><td>5</td><td>0</td><td>−5</td><td>−10</td></tr></table>
+<p>The last column adds up to −13, so ∂L/∂w = (2/2) × −13 = <b>−13</b>. The average error is −4, so ∂L/∂b = <b>−8</b>. Both are negative, so both parameters should go up.</p>
+<p><b>Why the transpose?</b> Xᵀ turns each feature into a row. So <code>X.T @ e</code> does that "multiply and add up" for every feature at once: (k, n) @ (n,) gives (k,), one number per weight.</p>
+<p><b>Update w and b together.</b> Find both gradients first. If you change w and then work out b's gradient, it is no longer for the same point.</p>
 <p>Scaling matters here too. If one feature is thousands of times bigger than another, no single learning rate suits both.</p>` },
   ],
   qs: [
@@ -137,7 +146,7 @@ assert mse(y, y) == 0, "perfect predictions"</pre>
     { h: 'What w and b do', b: `<p>The weight sets how sharp the switch is, and in which direction. The bias shifts where it happens.</p>`, viz: 'neuron' },
     { h: 'The two activations to know', b: `<table><tr><th>Name</th><th>Formula</th><th>Use</th></tr><tr><td>Sigmoid</td><td>1 / (1 + e⁻ᶻ)</td><td>Output layer, for a yes/no probability</td></tr><tr><td>ReLU</td><td>max(0, z)</td><td>Hidden layers, by default</td></tr></table>
 <p>A regression output, like your views target, uses <b>no</b> activation, so it can take any value.</p>` },
-    { h: 'A loss for probabilities', b: `<p>For yes/no targets, use <b>cross-entropy</b>. It is small when the model is confident and right, and very large when it is confident and wrong.</p><p class="eq">L = −[y log(p) + (1 − y) log(1 − p)]</p><p>With a sigmoid, the gradient is very neat: <b>∂L/∂z = p − y</b>. That is prediction minus truth, just like regression.</p>` },
+    { h: 'A loss for probabilities', b: `<p>For yes/no targets, use <b>cross-entropy</b>. It is small when the model is confident and right, and very large when it is confident and wrong.</p><p class="eq">L = −[y log(p) + (1 − y) log(1 − p)]</p><p>With a sigmoid, the gradient is very neat: <b>∂L/∂z = p − y</b>. That is prediction minus truth, just like regression. The sigmoid's slope cancels out when you work through the algebra, so it is fine to take this one as given.</p>` },
   ],
   qs: [
     { id: '5a', q: '<p>Weights are 2 and −1, bias is 1, inputs are 1 and 3. With a sigmoid activation, what is the output?</p>', a: ['0.5'], why: 'z = 2×1 − 1×3 + 1 = 0, and sigmoid(0) = 0.5.' },
@@ -172,7 +181,27 @@ y_hat = H @ W2 + b2              # output layer</pre><p>A network like this is a
     { h: 'The problem', b: `<p>Gradient descent needs ∂L/∂w for every weight. You could nudge each weight and measure the loss, but a network with a million weights would need a million extra runs per step.</p>` },
     { h: 'The chain rule', b: `<p>If w affects z, z affects a, and a affects L, multiply the local slopes along the path:</p><p class="eq">∂L/∂w = ∂L/∂a × ∂a/∂z × ∂z/∂w</p><p>Work from the loss backwards and each step reuses the one before. That is all backpropagation is.</p>` },
     { h: 'Watch it flow', b: `<p>One ReLU neuron with input x = 2 and target y = 1. Read the forward column down, then the backward column up. Then make z negative.</p>`, viz: 'backprop' },
-    { h: 'The two-layer recipe', b: `<pre># forward
+    { h: 'Two layers, with real numbers', b: `<p>Now two rows, one input, two hidden units and one output. Follow it with a finger; every number is small.</p>
+<p><b>1. Forward.</b></p><pre>X = np.array([[1], [2]])
+y = np.array([[2], [5]])
+W1 = np.array([[1, -2]])
+b1 = np.array([0, 3])
+W2 = np.array([[2], [1]])
+Z = X @ W1 + b1
+Z  # → [[ 1 1] [ 2 -1]]
+H = np.maximum(0, Z)
+H  # → [[1 1] [2 0]]
+y_hat = H @ W2
+y_hat  # → [[3] [4]]</pre><p>Unit 2 is off in row 2, because its z is −1. The errors are +1 and −1.</p>
+<p><b>2. Signal at the output.</b> The slope of the MSE for each prediction, 2 × error / 2 rows:</p><pre>d_out = 2 * (y_hat - y) / 2
+d_out  # → [[ 1.] [-1.]]</pre>
+<p><b>3. Output weights: input × signal, added over the rows.</b> The inputs to this layer are H. For unit 1: 1×1 + 2×(−1) = −1. For unit 2: 1×1 + 0×(−1) = 1.</p><pre>H.T @ d_out  # → [[-1.] [ 1.]]</pre>
+<p><b>4. Share the signal with the hidden units.</b> A unit affected the output through its weight in W2, so it gets the signal times that weight: 2 for unit 1, and 1 for unit 2. Then ReLU blocks it wherever the unit was off.</p><pre>d_out @ W2.T  # → [[ 2. 1.] [-2. -1.]]
+d_hid = (d_out @ W2.T) * (Z > 0)
+d_hid  # → [[ 2. 1.] [-2. 0.]]</pre><p>The −1 became 0, because unit 2 was off in row 2.</p>
+<p><b>5. Hidden weights: the same rule as step 3.</b> The inputs to this layer are X. For unit 1: 1×2 + 2×(−2) = −2.</p><pre>X.T @ d_hid  # → [[-2. 1.]]</pre>
+<p><b>6. Biases.</b> A bias is added to every row, as if its input were always 1. So its gradient is the signal added up over the rows:</p><pre>d_hid.sum(axis=0)  # → [0. 1.]</pre>` },
+    { h: 'The same thing as a recipe', b: `<pre># forward
 Z = X @ W1 + b1
 H = np.maximum(0, Z)
 y_hat = H @ W2 + b2
@@ -183,7 +212,7 @@ gW2 = H.T @ d_out
 gb2 = d_out.sum(axis=0)
 d_hid = (d_out @ W2.T) * (Z > 0)
 gW1 = X.T @ d_hid
-gb1 = d_hid.sum(axis=0)</pre><p>Two checks: each gradient has the <b>same shape as its parameter</b>, and each weight gradient is <b>the layer's input times the signal coming back</b>.</p>` },
+gb1 = d_hid.sum(axis=0)</pre><p>Two checks: each gradient has the <b>same shape as its parameter</b>, and each weight gradient is <b>the layer's input times the signal coming back</b>.</p><p>In the exercise you write this one small piece at a time. Try to explain each line to yourself before you code it.</p>` },
     { h: 'Vanishing gradients', b: `<p>The sigmoid's slope is never above 0.25. Multiply many of those together and the early layers get almost no signal. ReLU's slope is 1 when it is on, which is one reason it is the default.</p>` },
   ],
   qs: [
@@ -192,6 +221,7 @@ gb1 = d_hid.sum(axis=0)</pre><p>Two checks: each gradient has the <b>same shape 
     { id: '7c', q: '<p><code>W1</code> has shape (4, 8). What is the shape of its gradient?</p>', opts: ['(4, 8)', '(8, 4)', '(32, 8)', 'A single number'], a: 0, why: 'There is one slope per weight, so the shapes always match.' },
     { id: '7d', q: '<p>Why is backpropagation fast?</p>', opts: ['It reuses results as it moves backwards', 'It skips most of the weights', 'It estimates slopes at random', 'It avoids the forward pass'], a: 0, why: 'One backward pass costs about as much as a few forward passes, however many weights there are.' },
     { id: '7e', q: '<p>What is backpropagation\'s job, compared with gradient descent?</p>', opts: ['Backprop computes the gradients and gradient descent uses them', 'They are the same thing', 'Backprop updates the weights and gradient descent computes the loss', 'Backprop is only for testing'], a: 0, why: 'In PyTorch these are two separate lines: <code>loss.backward()</code>, then <code>opt.step()</code>.' },
+    { id: '7f', q: '<p>The signal at the output is 3 for one row. A hidden unit has output weight 2, and its z is 5. What signal reaches its z?</p>', a: ['6'], why: '3 × 2 = 6, and ReLU lets it through because z is above 0. With z = −5 it would be 0.' },
   ] },
 
 { id: 8, title: 'Training well', goal: 'Use batches, learning rates and early stopping to get a model that works on new data.', ex: 'ex08',
@@ -253,7 +283,7 @@ for epoch in range(100):
     { h: 'Why your current database is not enough', b: `<p><code>youtube.db</code> has one view count per video, all read on the same day. A 3-year-old video and a 3-day-old one cannot be compared, and nothing says what either had after 24 hours. That is why the hourly collector exists.</p>
 <p>Its readings will not land on exactly 24 hours, so estimate the value from the readings just before and after.</p>` },
     { h: 'Split by time', b: `<p>Train on older videos, validate on newer ones and test on the newest. A random split would let the model learn from the future.</p>` },
-    { h: 'Beat the simple models', b: `<ol><li>Always predict 0, meaning "normal for this channel".</li><li>Ridge on simple features.</li><li>A small MLP with three outputs: 1 hour, 24 hours and 7 days.</li></ol><p>Compare them using mean absolute error on the test set. If the MLP does not win, that is still a real finding. A lot of what makes a video take off is not in its title or length.</p>` },
+    { h: 'Beat the simple models', b: `<ol><li>Always predict 0, meaning "normal for this channel".</li><li>Ridge on simple features.</li><li>A small MLP with three outputs: 1 hour, 24 hours and 7 days.</li></ol><p>Compare them using mean absolute error on the test set. If the MLP does not win, that is still a real finding. A lot of what makes a video take off is not in its title or length.</p><p>Lesson 11 puts all of this together.</p>` },
   ],
   qs: [
     { id: '10a', q: '<p>A channel usually gets 200,000 views in 24 hours. A new video gets 800,000. What is the log₂ target?</p>', a: ['2'], why: '800,000 / 200,000 = 4, and log₂(4) = 2.' },
@@ -262,5 +292,24 @@ for epoch in range(100):
     { id: '10d', q: '<p>Your MLP has a test error of 0.91, ridge has 0.88 and "always 0" has 1.10. What should you conclude?</p>', opts: ['The features help, but the network adds nothing over ridge yet', 'The MLP is best', 'Nothing works', 'The test set must be wrong'], a: 0, why: 'Both beat the simple guess, so there is signal. Ridge is simpler and slightly better, so use it until the MLP earns its place.' },
     { id: '10e', q: '<p>Why divide by the channel\'s usual views?</p>', opts: ['So the model learns about the video, not just the channel\'s size', 'To make the numbers whole', 'Because YouTube requires it', 'So that no video can go viral'], a: 0, why: 'Otherwise "is this MrBeast?" would explain most of the result.' },
     { id: '10f', q: '<p>The model predicts −1 for a channel that usually gets 50,000 views. How many views is that?</p>', a: ['25000', '25,000', '25k'], why: '2⁻¹ = 0.5, and half of 50,000 is 25,000.' },
+  ] },
+
+{ id: 11, title: 'Build the whole predictor', goal: 'Join every piece: split, scale, ridge, a neural network and a fair comparison.', ex: 'ex11',
+  np: [['np.isnan(Y)', 'True where a value is missing'], ['~known', '"not": swaps True and False'], ['np.where(known, error, 0)', 'error where known is True, otherwise 0'], ['np.nanmean(v)', 'average that skips missing values'], ['np.abs(v)', 'removes minus signs'], ['known.sum()', 'how many are True'], ['slice(0, 14)', 'the 0:14 part of v[0:14], stored in a variable'], ['out[:, 0] = v', 'fills in column 0']],
+  parts: [
+    { h: 'The whole pipeline', b: `<ol><li><b>Split by time.</b> Oldest 70% to train, next 15% to validate, newest 15% to test.</li><li><b>Scale</b> every part with the training mean and standard deviation.</li><li><b>Baseline 1:</b> always predict 0, meaning "normal for this channel".</li><li><b>Baseline 2:</b> ridge, with λ chosen on validation.</li><li><b>MLP:</b> trained with mini-batches, stopped early using validation.</li><li><b>Test once,</b> with the same error measure for all three.</li></ol><p>You have already met each step. The exercise joins them, with the longer parts filled in for you.</p>` },
+    { h: 'One network, three answers', b: `<p>Your target now has three columns: 1 hour, 24 hours and 7 days. The only change to the network is that the output layer has three units, so <code>W2</code> has shape (hidden, 3).</p><p>All three outputs share the hidden layer. What it learns about 1 hour can help with 7 days.</p>` },
+    { h: 'Missing targets', b: `<p>A video uploaded yesterday has no 7-day result yet. Dropping the whole row would waste its 1-hour and 24-hour results.</p><p>Instead, <b>mask</b> it: set the error to 0 wherever the target is missing. A zero signal means no learning from that number, and the rest of the row still counts.</p>
+<p>Handle it before the gradients. One <code>nan</code> in the signal would spread through <code>@</code> and turn your weights into <code>nan</code>.</p>` },
+    { h: 'Reading the results', b: `<p>The error is in log₂ units. An error of 1 means you were off by a factor of 2: you said 100,000 and it got 50,000 or 200,000. An error of 0.5 is a factor of about 1.4.</p>
+<p>In the exercise, the MLP wins easily. That is because the invented data contains an interaction and a curve: evening uploads help shorts but hurt long videos, and titles work best at a middle length. Plain ridge can see neither.</p><p>Real videos will be noisier, and ridge may win. If you suspect an interaction, you can also add that column to ridge by hand, as in BT1101.</p>` },
+    { h: 'From here to your real videos', b: `<ol><li>Load the collector's CSV files with pandas.</li><li>Use <code>views_at</code> from exercise 10 to estimate views at 1, 24 and 168 hours.</li><li>Turn them into log₂ targets, using only the channel's earlier videos.</li><li>Build features you know at upload time.</li><li>Replace <code>make_videos()</code> with your data. The rest stays the same.</li><li>Rewrite the network in PyTorch, using lesson 9.</li></ol>` },
+  ],
+  qs: [
+    { id: '11a', q: '<p>A video has its 1-hour and 24-hour results, but is only 3 days old. What should you do with its missing 7-day target?</p>', opts: ['Set that error to 0 and keep the rest of the row', 'Fill it with 0 as the target', 'Delete the whole row', 'Use the 24-hour value instead'], a: 0, why: 'Using 0 as the <i>target</i> would tell the model that the video did normally, which nobody knows yet. Masking the <i>error</i> says nothing either way.' },
+    { id: '11b', q: '<p>The hidden layer has 16 units and there are 3 outputs. How many numbers are in the output layer, with biases?</p>', a: ['51'], why: '16 × 3 weights + 3 biases = 51.' },
+    { id: '11c', q: '<p>Your prediction is 1.0 too high, in log₂ units. You predicted 80,000 views. How many did it get?</p>', a: ['40000', '40,000', '40k'], why: 'One log₂ unit is a factor of 2, so the real figure is half of 80,000.' },
+    { id: '11d', q: '<p>What should you use to choose λ for ridge and the stopping point for the MLP?</p>', opts: ['The validation set, for both', 'The test set, for both', 'The training set, for both', 'Validation for the MLP and test for ridge'], a: 0, why: 'Both are choices. The test set stays untouched so that the final comparison is fair.' },
+    { id: '11e', q: '<p>On your real data, the MLP beats ridge on validation but loses on test. What is the most sensible conclusion?</p>', opts: ['There is no solid evidence that the MLP is better, so use ridge for now', 'Use the MLP, because validation matters more', 'Keep changing the MLP until it wins on test', 'The test set is broken'], a: 0, why: 'Changing the model until it wins on test makes that score meaningless. Collect more videos, then compare again on new ones.' },
   ] },
 ];

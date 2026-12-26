@@ -19,11 +19,11 @@ function frame(el, [x0, x1], [y0, y1], label) {
   };
   return { line, dot, curve, draw, X, Y, text };
 }
-function slider(el, name, min, max, step, value, fn) {
+function slider(el, name, min, max, step, value, fn, show = v => v) {
   const l = document.createElement('label');
-  l.innerHTML = `<span>${name}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output>${value}</output>`;
+  l.innerHTML = `<span>${name}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output>${show(value)}</output>`;
   const [, i, o] = l.children;
-  i.oninput = () => { o.textContent = i.value; fn(); };
+  i.oninput = () => { o.textContent = show(Number(i.value)); fn(); };
   el.append(l);
   return { get v() { return Number(i.value); } };
 }
@@ -52,6 +52,7 @@ export function solve(A, b) { // Gaussian elimination with pivoting
   }
   return M.map((r, i) => r[n] / r[i]);
 }
+const big = v => new Intl.NumberFormat('en', { notation: 'compact' }).format(10 ** v);
 const sig = z => 1 / (1 + Math.exp(-z));
 
 export const viz = {
@@ -79,9 +80,9 @@ export const viz = {
       const err = ps => ps.reduce((s, [x, y]) => s + (g(x) - y) ** 2, 0) / ps.length;
       const test = Array.from({ length: 39 }, (_, i) => [-.95 + i * .05, truth(-.95 + i * .05)]);
       f.draw(f.curve(truth, 'var(--dim)', 1.5) + f.curve(g) + tr.map(p => f.dot(...p)).join(''), 'x', 'y');
-      out(`λ = ${lam ? lam.toPrecision(2) : '0'}. Training MSE <b>${err(tr).toFixed(3)}</b>, MSE on unseen points <b>${err(test).toFixed(3)}</b>. The thin line is the true pattern.`);
+      out(`λ = ${lam ? Number(lam.toPrecision(2)) : 0}. Training MSE <b>${err(tr).toFixed(3)}</b>, MSE on unseen points <b>${err(test).toFixed(3)}</b>. The thin line is the true pattern.`);
     };
-    const L = slider(el, 'penalty (log₁₀ λ)', -6, 2, .25, -6, up), out = say(el);
+    const L = slider(el, 'penalty λ', -6, 2, .25, -6, up, v => v === -6 ? 0 : Number((10 ** v).toPrecision(2))), out = say(el);
     up();
   },
   gd(el) {
@@ -148,7 +149,7 @@ export const viz = {
       f.draw(f.line([[0, best], [60, best]], 'var(--dim)', 1.5) + f.line(path), 'training step', 'weight w');
       out(`Batch size <b>${B}</b>: 60 steps read ${60 * B} examples. ${B < 8 ? 'Cheap steps, but a noisy path.' : B === N ? 'Smooth path, but every step reads all the data.' : 'A mix of cheap and smooth.'}`);
     };
-    const e = slider(el, 'batch size (2ⁿ)', 0, 6, 1, 0, up), lr = slider(el, 'learning rate', .02, 1, .02, .3, up), out = say(el);
+    const e = slider(el, 'batch size', 0, 6, 1, 0, up, v => 2 ** v), lr = slider(el, 'learning rate', .02, 1, .02, .3, up), out = say(el);
     up();
   },
   target(el) {
@@ -156,7 +157,7 @@ export const viz = {
       const m = Math.round(10 ** c.v), v = Math.round(10 ** u.v), s = Math.log2(v / m);
       out(`Channel normally gets <b>${m.toLocaleString()}</b>, this video got <b>${v.toLocaleString()}</b>.<br>Target = log₂(${(v / m).toPrecision(3)}) = <b>${s.toFixed(2)}</b>. ${Math.abs(s) < .5 ? 'About normal for this channel.' : s > 0 ? 'A hit for this channel.' : 'Below normal for this channel.'}`);
     };
-    const c = slider(el, 'channel median (10ⁿ)', 3, 7, .1, 5, up), u = slider(el, 'video views (10ⁿ)', 3, 7, .1, 5.6, up), out = say(el);
+    const c = slider(el, 'usual views', 3, 7, .1, 5, up, big), u = slider(el, 'this video', 3, 7, .1, 5.6, up, big), out = say(el);
     up();
   },
 };

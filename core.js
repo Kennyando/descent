@@ -24,6 +24,10 @@ export function dueIds(attempts, now) {
 }
 
 const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, '').replace(/["']/g, '');
+const num = s => { // also reads fractions such as 5/2
+  const m = s.match(/^(-?[\d.]+)\/(\d+)$/);
+  return m ? m[1] / m[2] : Number(s);
+};
 
 // Choice questions: q.a is the index of the right option. Typed ones: q.a lists accepted answers.
 export function check(q, input) {
@@ -31,7 +35,7 @@ export function check(q, input) {
   const got = norm(input);
   return got !== '' && q.a.some(a => {
     const want = norm(a);
-    return got === want || (!isNaN(want) && !isNaN(got) && Math.abs(got - want) < 1e-3);
+    return got === want || Math.abs(num(got) - num(want)) < 1e-3;
   });
 }
 

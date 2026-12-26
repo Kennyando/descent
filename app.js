@@ -46,7 +46,7 @@ function home() {
   main.append(list);
 }
 
-function question(q, after) {
+function question(q, after, seen = false) {
   const box = el('section', { className: 'q' });
   const result = el('div', { role: 'status' });
   const form = el('form');
@@ -59,7 +59,7 @@ function question(q, after) {
       if (!ok) chosen.classList.add('wrong');
     }
     result.append(el('p', { className: `verdict ${ok ? 'ok' : 'no'}`,
-      textContent: ok ? 'Correct' : q.opts ? 'Not quite' : `Not quite. Answer: ${q.a[0]}` }), html(q.why, 'p'));
+      innerHTML: ok ? 'Correct' : `Not quite. Answer: ${q.opts ? q.opts[q.a] : q.a[0]}` }), html(q.why, 'p'));
     after?.(ok, box);
   };
   if (q.opts) {
@@ -77,6 +77,7 @@ function question(q, after) {
     form.append(el('div', { className: 'typed' }, input, el('button', { textContent: 'Check' })));
     form.onsubmit = e => { e.preventDefault(); if (input.value.trim()) answer(input.value); };
   }
+  if (seen) box.append(el('p', { className: 'dim', textContent: 'You got this right before ✓' }));
   box.append(html(q.q), form, result);
   return box;
 }
@@ -120,13 +121,14 @@ async function exercise(l, slot) {
 function lesson(id) {
   const l = lessons.find(x => x.id === id);
   if (!l) return home();
+  const known = schedule(load().attempts);
   main.append(el('p', { className: 'dim', textContent: `Lesson ${l.id} of ${lessons.length - 1}` }),
     el('h1', { textContent: l.title }), el('p', { className: 'dim', textContent: l.goal }));
   for (const s of l.parts) {
     main.append(el('h2', { textContent: s.h }), html(s.b));
     if (s.viz) { const v = el('div', { className: 'viz' }); main.append(v); viz[s.viz](v); }
   }
-  main.append(el('h2', { textContent: 'Check yourself' }), ...l.qs.map(q => question(q)));
+  main.append(el('h2', { textContent: 'Check yourself' }), ...l.qs.map(q => question(q, null, known.get(q.id)?.everOk)));
   if (l.ex) {
     const slot = el('div');
     main.append(el('h2', { textContent: 'Write it yourself' }), slot);

@@ -9,7 +9,8 @@ y = 4 * x**2  # so the right answer is w = 4
 
 def gradient(w):
     e = w * x**2 - y           # error for every row
-    # chain rule: 2 * error * (what w is multiplied by)
+    # the slope of e**2 is 2 * e, then multiply by
+    # whatever w is multiplied by, which is x**2
     return np.mean(2 * e * x**2)
 
 

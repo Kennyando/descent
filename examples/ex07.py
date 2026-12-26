@@ -7,26 +7,25 @@ import numpy as np
 
 rng = np.random.default_rng(0)
 X = rng.normal(size=(5, 3))
-y = rng.normal(size=5)
+y = rng.normal(size=(5, 1))
 W = rng.normal(size=(3, 2))
 
 
 def forward(W):
     Z = X @ W
     H = Z**2
-    return Z, H, H.sum(axis=1)
+    return Z, H, H.sum(axis=1, keepdims=True)   # shape (5, 1)
 
 
 def backward(W):
     Z, H, y_hat = forward(W)
     n = len(X)
     # Start at the loss and work backwards, one step at a time
-    d_out = 2 * (y_hat - y) / n          # shape (5,)
-    # Each H fed straight into the sum, so it gets that signal.
-    # [:, None] turns (5,) into (5, 1), to match H's 2 columns
-    d_H = d_out[:, None] * np.ones(H.shape)   # shape (5, 2)
-    # Squaring has slope 2z: multiply element by element with *
-    d_Z = d_H * 2 * Z                    # shape (5, 2)
+    d_out = 2 * (y_hat - y) / n          # shape (5, 1)
+    # Each H went straight into the sum, so both units get the
+    # whole signal. Squaring has slope 2z, so multiply by that.
+    # (5, 1) * (5, 2) repeats the signal for both units
+    d_Z = d_out * 2 * Z                  # shape (5, 2)
     # Z = X @ W, so W's gradient is (input).T @ (signal)
     return X.T @ d_Z                     # shape (3, 2)
 

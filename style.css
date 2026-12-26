@@ -40,7 +40,7 @@ table { border-collapse: collapse; width: 100%; font-size: .93em; }
 th, td { text-align: left; padding: .4rem .5rem .4rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .viz, .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
 .viz svg { width: 100%; height: auto; display: block; }
-.viz label { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .6rem; align-items: center; font-size: .92rem; min-height: 44px; }
+.viz label { display: grid; grid-template-columns: 9.5rem 1fr 4rem; gap: .6rem; align-items: center; font-size: .92rem; min-height: 44px; }
 .viz input[type=range] { width: 100%; accent-color: var(--accent); }
 .viz output { font-variant-numeric: tabular-nums; text-align: right; }
 .viz .say { font-size: .95rem; margin: .5rem 0 0; min-height: 3.2em; }
@@ -54,10 +54,11 @@ th, td { text-align: left; padding: .4rem .5rem .4rem 0; border-bottom: 1px soli
 .verdict { font-weight: 700; }
 .verdict.ok { color: var(--accent); } .verdict.no { color: var(--bad); }
 textarea { width: 100%; min-height: 7rem; font: inherit; padding: .7rem; border-radius: 10px; border: 1px solid var(--dim); background: var(--card); color: var(--ink); }
-summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
-@media (max-width: 26rem) { .viz label { grid-template-columns: 1fr 3.5rem; } .viz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+details { border: 1px solid var(--line); border-radius: 10px; margin: .8rem 0; padding: 0 .9rem; }
+summary { cursor: pointer; padding: .6rem 0; font-weight: 600; color: var(--accent); }
+@media (max-width: 26rem) { .viz label { grid-template-columns: 1fr 4rem; } .viz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
 h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 dl { margin: .5rem 0; }
 dt { margin-top: .6rem; overflow-wrap: anywhere; }
 dd { margin: 0; color: var(--dim); font-size: .95rem; }
-@media (max-width: 40rem) { details pre, .row + pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+@media (max-width: 40rem) { pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
