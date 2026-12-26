@@ -1,0 +1,58 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f4, #151917);
+  --card: light-dark(#ffffff, #1e2421);
+  --ink: light-dark(#1b211e, #e6ebe7);
+  --dim: light-dark(#56615b, #9eaaa3);
+  --line: light-dark(#d8ddd8, #36403a);
+  --accent: light-dark(#0b6e4f, #5fd0a5);
+  --on-accent: light-dark(#ffffff, #0d1a14);
+  --warm: light-dark(#b4481e, #f59a6c);
+  --bad: light-dark(#b3261e, #ff9a90);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  max-width: 42rem; margin: auto; padding: calc(.75rem + env(safe-area-inset-top)) 1rem .5rem; }
+.brand { font-weight: 750; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+#offline { font-size: .82rem; color: var(--dim); }
+main { max-width: 42rem; margin: auto; padding: .5rem 1rem 4rem; outline: none; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: .8rem 0 .4rem; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 2rem 0 .4rem; }
+p { margin: .6rem 0; }
+.dim { color: var(--dim); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: .5rem 1rem; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; }
+.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.lessons { list-style: none; padding: 0; margin: .5rem 0; border-top: 1px solid var(--line); }
+.lessons a { display: grid; grid-template-columns: 2rem 1fr auto; gap: .5rem; align-items: baseline;
+  padding: .8rem .2rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.lessons .n, .lessons .p { color: var(--dim); font-variant-numeric: tabular-nums; }
+.lessons .done .p { color: var(--accent); font-weight: 700; }
+code, pre { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", monospace; font-size: .88em; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem; overflow-x: auto; line-height: 1.5; }
+.eq { font-family: Georgia, serif; font-size: 1.12em; margin: .8rem 0; padding-left: .9rem; border-left: 3px solid var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { text-align: left; padding: .4rem .5rem .4rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.viz, .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+.viz svg { width: 100%; height: auto; display: block; }
+.viz label { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .6rem; align-items: center; font-size: .92rem; min-height: 44px; }
+.viz input[type=range] { width: 100%; accent-color: var(--accent); }
+.viz output { font-variant-numeric: tabular-nums; text-align: right; }
+.viz .say { font-size: .95rem; margin: .5rem 0 0; min-height: 3.2em; }
+.q { border-width: 1px; padding-top: .5rem; }
+.q form { display: grid; gap: .5rem; }
+.opt { justify-content: flex-start; text-align: left; font-weight: 450; }
+.opt.right { border: 2px solid var(--accent); }
+.opt.wrong { border: 2px solid var(--bad); }
+.typed { display: flex; gap: .5rem; }
+.typed input { flex: 1; min-width: 0; font: inherit; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--accent); } .verdict.no { color: var(--bad); }
+textarea { width: 100%; min-height: 7rem; font: inherit; padding: .7rem; border-radius: 10px; border: 1px solid var(--dim); background: var(--card); color: var(--ink); }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+@media (max-width: 26rem) { .viz label { grid-template-columns: 1fr 3.5rem; } .viz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
