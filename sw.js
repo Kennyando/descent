@@ -1,9 +1,9 @@
 // Bump VERSION whenever any file below changes, or installed copies keep the old one.
-const VERSION = 'descent-2';
+const VERSION = 'descent-3';
 const EX = ['00', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'viz.js', 'lessons.js',
   'manifest.webmanifest', 'icons/192.png', 'icons/512.png',
-  ...EX.map(n => `exercises/ex${n}.py`), ...EX.map(n => `solutions/ex${n}.py`)];
+  ...EX.map(n => `exercises/ex${n}.py`), ...EX.map(n => `solutions/ex${n}.py`), ...EX.map(n => `examples/ex${n}.py`)];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(VERSION);

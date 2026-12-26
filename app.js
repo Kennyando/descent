@@ -87,25 +87,34 @@ async function exercise(l, slot) {
     if (!r.ok) throw new Error(r.status);
     return r.text();
   };
-  let starter, solution;
-  try { [starter, solution] = await Promise.all([get('exercises'), get('solutions')]); }
+  let starter, solution, example;
+  try { [starter, solution, example] = await Promise.all([get('exercises'), get('solutions'), get('examples')]); }
   catch { slot.append(el('p', { textContent: 'This exercise could not be loaded. Go online and reopen the app once.' })); return; }
-  const copy = el('button', { className: 'primary', textContent: 'Copy code' });
-  copy.onclick = async () => {
-    try { await navigator.clipboard.writeText(starter); copy.textContent = 'Copied'; }
-    catch { copy.textContent = 'Copy failed: select the code below'; }
+  const copyButton = (label, code, className = '') => {
+    const b = el('button', { className, textContent: label });
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Copy failed: select the code below'; }
+    };
+    return b;
   };
+  // Show only the part to write. The copied code includes the tests.
+  const [todo, tests] = starter.split(/(?=# ---- )/);
   const mark = el('button');
   const paint = () => { mark.textContent = load().marks[l.ex]?.v ? 'Done ✓ (undo)' : 'Mark as done'; };
   mark.onclick = () => { save(s => { s.marks[l.ex] = { v: !s.marks[l.ex]?.v, t: Date.now() }; }); paint(); };
   paint();
   if (l.np) slot.append(html(`<h3>NumPy you need here</h3><dl>${l.np.map(([c, m]) => `<dt><code>${c}</code></dt><dd>${m}</dd>`).join('')}</dl><p><a href="#/l/0">Open the NumPy warm-up</a></p>`));
-  slot.append(el('p', { textContent: l.laptop
-      ? `Laptop only, because it needs PyTorch. Open exercises/${l.ex}.py.`
-      : `Paste into Pydroid, or open exercises/${l.ex}.py on your laptop. Replace each placeholder with your code and run it. "All checks passed" means you got it.` }),
-    el('div', { className: 'row' }, copy, mark), el('pre', {}, el('code', { textContent: starter })),
+  slot.append(el('details', {}, el('summary', { textContent: 'Worked example (a similar problem, solved)' }),
+    el('p', { className: 'dim', textContent: 'Read it, or run it and change some numbers. The text after # → is what each line prints.' }),
+    el('div', { className: 'row' }, copyButton('Copy example', example)), el('pre', {}, el('code', { textContent: example }))),
+  el('h3', { textContent: 'Your turn' }), el('p', { textContent: l.laptop
+      ? `Laptop only, because it needs PyTorch. Open exercises/${l.ex}.py, replace each placeholder and run it to see your test results.`
+      : `Paste into Pydroid, or open exercises/${l.ex}.py on your laptop. Replace each placeholder with your code and run it as often as you like: it tests your answers and shows what you got against what was expected. "All checks passed" means you're done.` }),
+    el('div', { className: 'row' }, copyButton('Copy code and tests', starter, 'primary'), mark), el('pre', {}, el('code', { textContent: todo })),
+    el('details', {}, el('summary', { textContent: 'See the tests' }), el('pre', {}, el('code', { textContent: tests }))),
     el('details', {}, el('summary', { textContent: 'Show solution (try first)' }),
-      el('pre', {}, el('code', { textContent: solution.replace(/ *#SOL$/gm, '') }))));
+      el('pre', {}, el('code', { textContent: solution.split('# ---- ')[0].replace(/ *#SOL$/gm, '') }))));
 }
 
 function lesson(id) {

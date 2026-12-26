@@ -33,17 +33,55 @@ def evaluate(model, X, y):
         return nn.functional.mse_loss(model(X), y).item()  #SOL
 
 
-# ---- checks: do not edit below ----
+# ---- tests: run this file to see your results ----
+passed = total = 0
+
+
+def case(call, want, note=""):
+    """Run one test and show the call, the expected answer and yours."""
+    global passed, total
+    total += 1
+    short = lambda v: str(v) if len(str(v)) < 300 else str(v)[:300] + " ..."
+    try:
+        got = eval(call, globals())
+        ok = got is not None and np.shape(got) == np.shape(want) and np.allclose(got, want, atol=1e-3, equal_nan=True)
+        why = f"      expected: {short(want)}\n      got:      {short(got)}"
+        if got is None:
+            why += "   (did you forget to return?)"
+        elif np.shape(got) != np.shape(want):
+            why += f"\n      shapes:   expected {np.shape(want)}, got {np.shape(got)}"
+    except NotImplementedError:
+        ok, why = False, "      not written yet"
+    except Exception as e:
+        ok, why = False, f"      error: {type(e).__name__}: {e}"
+    passed += bool(ok)
+    print("PASS " if ok else "FAIL ", call, f"  ({note})" if note else "")
+    if not ok:
+        print(why)
+
+
+import numpy as np
+
 X = torch.randn(600, 4)
 y = (X[:, 0] * X[:, 1] + X[:, 2].abs()).unsqueeze(1)  # an interaction and a bend
-model = make_model(4, 32)
-assert sum(p.numel() for p in model.parameters()) == 4 * 32 + 32 + 32 + 1, "check make_model"
-before = evaluate(model, X[500:], y[500:])
-assert isinstance(before, float), "evaluate should return a plain number"
-train(model, DataLoader(TensorDataset(X[:500], y[:500]), batch_size=32, shuffle=True))
-after = evaluate(model, X[500:], y[500:])
-linear = torch.linalg.lstsq(torch.cat([X[:500], torch.ones(500, 1)], 1), y[:500]).solution
-base = ((torch.cat([X[500:], torch.ones(100, 1)], 1) @ linear - y[500:]) ** 2).mean().item()
-print(f"Test MSE: before {before:.3f}, after {after:.3f}, linear regression {base:.3f}")
-assert after < base / 2, "the network should easily beat linear regression here"
-print("All checks passed")
+ones = torch.ones(600, 1)
+line = torch.linalg.lstsq(torch.cat([X, ones], 1)[:500], y[:500]).solution
+linear_mse = ((torch.cat([X, ones], 1)[500:] @ line - y[500:]) ** 2).mean().item()
+
+
+def trained_mse():
+    model = make_model(4, 32)
+    train(model, DataLoader(TensorDataset(X[:500], y[:500]), batch_size=32, shuffle=True))
+    return evaluate(model, X[500:], y[500:])
+
+
+case("make_model(4, 32)(X[:5]).shape", (5, 1))
+case("sum(p.numel() for p in make_model(4, 32).parameters())", 193)
+case("evaluate(nn.Identity(), torch.tensor([[1.0], [2.0]]), torch.tensor([[1.0], [4.0]]))", 2.0)
+case("isinstance(evaluate(make_model(4, 32), X, y), float)", True, "a plain number, not a tensor")
+case("trained_mse() < linear_mse / 2", True, "easily beats linear regression")
+
+# Add your own tests here, for example:
+# case("make_model(2, 3)(torch.ones(1, 2)).shape", (1, 1))
+
+print("All checks passed" if passed == total else f"{passed} of {total} tests passed")

@@ -29,14 +29,45 @@ def time_split(times, train=0.7, val=0.15):
     return order[:a], order[a:b], order[b:]  #SOL
 
 
-# ---- checks: do not edit below ----
-assert np.isclose(views_at([0.5, 1.5, 2.5], [100, 300, 400], 1), 200), "check views_at"
-assert np.isclose(views_at([2.0], [100], 1), 50), "start from 0 views at 0 hours"
-assert np.isnan(views_at([0.5, 1.5], [100, 300], 24)), "return nan if it is too early to know"
-t = targets(np.array([100.0, 200.0, 75.0, 400.0]))
-assert np.isnan(t[0]) and np.allclose(t[1:], [1, -1, 2]), "check targets"
+# ---- tests: run this file to see your results ----
+passed = total = 0
+
+
+def case(call, want, note=""):
+    """Run one test and show the call, the expected answer and yours."""
+    global passed, total
+    total += 1
+    short = lambda v: str(v) if len(str(v)) < 300 else str(v)[:300] + " ..."
+    try:
+        got = eval(call, globals())
+        ok = got is not None and np.shape(got) == np.shape(want) and np.allclose(got, want, atol=1e-3, equal_nan=True)
+        why = f"      expected: {short(want)}\n      got:      {short(got)}"
+        if got is None:
+            why += "   (did you forget to return?)"
+        elif np.shape(got) != np.shape(want):
+            why += f"\n      shapes:   expected {np.shape(want)}, got {np.shape(got)}"
+    except NotImplementedError:
+        ok, why = False, "      not written yet"
+    except Exception as e:
+        ok, why = False, f"      error: {type(e).__name__}: {e}"
+    passed += bool(ok)
+    print("PASS " if ok else "FAIL ", call, f"  ({note})" if note else "")
+    if not ok:
+        print(why)
+
+
 times = np.array([5, 1, 9, 3, 7, 2, 8, 4, 10, 6])
-tr, va, te = time_split(times, 0.6, 0.2)
-assert (len(tr), len(va), len(te)) == (6, 2, 2), "check the split sizes"
-assert times[tr].max() < times[va].min() and times[va].max() < times[te].min(), "never train on the future"
-print("All checks passed")
+case("views_at([0.5, 1.5, 2.5], [100, 300, 400], 1)", 200, "halfway between two readings")
+case("views_at([2.0], [100], 1)", 50, "starts from 0 views at 0 hours")
+case("views_at([0.5, 1.5], [100, 300], 24)", np.nan, "too early to know")
+case("views_at([], [], 1)", np.nan, "no readings at all")
+case("targets(np.array([100.0, 200.0, 75.0, 400.0]))", [np.nan, 1, -1, 2])
+case("targets(np.array([100.0]))", [np.nan], "a channel's first video")
+case("[len(part) for part in time_split(times, 0.6, 0.2)]", [6, 2, 2])
+case("sorted(times[time_split(times, 0.6, 0.2)[0]])", [1, 2, 3, 4, 5, 6], "train on the oldest")
+case("sorted(times[time_split(times, 0.6, 0.2)[2]])", [9, 10], "test on the newest")
+
+# Add your own tests here, for example:
+# case("views_at([1.0, 3.0], [10, 30], 2)", 20)
+
+print("All checks passed" if passed == total else f"{passed} of {total} tests passed")

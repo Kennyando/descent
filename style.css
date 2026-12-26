@@ -60,3 +60,4 @@ h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 dl { margin: .5rem 0; }
 dt { margin-top: .6rem; overflow-wrap: anywhere; }
 dd { margin: 0; color: var(--dim); font-size: .95rem; }
+@media (max-width: 40rem) { details pre, .row + pre { white-space: pre-wrap; overflow-wrap: anywhere; } }

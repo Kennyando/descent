@@ -34,6 +34,19 @@ v[v > 200]       # → [400 250]
 <tr><td><code>diag(3)</code></td><td><code>np.eye(3)</code></td></tr><tr><td><code>solve(A, b)</code></td><td><code>np.linalg.solve(A, b)</code></td></tr><tr><td><code>which.min(v)</code></td><td><code>np.argmin(v)</code> (from 0)</td></tr>
 <tr><td><code>order(v)</code></td><td><code>np.argsort(v)</code> (from 0)</td></tr><tr><td><code>pmax(0, v)</code></td><td><code>np.maximum(0, v)</code></td></tr><tr><td><code>rnorm(5)</code></td><td><code>rng.normal(size=5)</code></td></tr><tr><td><code>sample(5)</code></td><td><code>rng.permutation(5)</code> (0 to 4)</td></tr></table>
 <p><code>rng</code> is a random generator you make once with <code>rng = np.random.default_rng(0)</code>. The 0 is the seed, like <code>set.seed(0)</code>.</p>` },
+    { h: 'How to test your own code', b: `<p>Each exercise runs a set of tests, a bit like LeetCode. A failed one looks like this:</p><pre>FAIL  mse(np.array([3, 5]), np.array([4, 3]))
+      expected: 2.5
+      got:      5.0</pre><p>Here 5 is exactly double 2.5, and there are two numbers. So the code probably added up the errors instead of averaging them. Compare the two values before you change anything.</p>
+<p>For your own code, nobody gives you the expected answers. These five checks cover most cases:</p>
+<ol><li><b>A tiny case you can work out by hand.</b> Two rows, small whole numbers.</li><li><b>The shape.</b> 32 rows in should usually mean 32 predictions out.</li><li><b>An edge case.</b> An empty list, a zero, a single row, all values equal.</li><li><b>Something that must be true.</b> Perfect predictions give an error of 0. A training step should lower the loss.</li><li><b>A second method.</b> Compare with a library, or check a gradient by nudging the weight a little.</li></ol>
+<p><code>assert</code> stops the program with your message if something is not true:</p><pre>def mse(y_hat, y):
+    return np.mean((y_hat - y) ** 2)
+
+y = np.array([4, 3])
+assert np.isclose(mse(np.array([3, 5]), y), 2.5), "hand-worked case"
+assert mse(y, y) == 0, "perfect predictions"</pre>
+<p>Use <code>np.isclose</code> or <code>np.allclose</code> for decimals, not <code>==</code>. Computers round, so <code>0.1 + 0.2 == 0.3</code> is False.</p>
+<p>Each exercise from 2 onwards has a place at the bottom to add your own tests. Write the call as text, then the answer you expect: <code>case("mse(y, y)", 0)</code>. Try adding one before you look at the solution.</p>` },
     { h: 'When something breaks', b: `<p>Print the shapes first: <code>print(X.shape, w.shape)</code>. An error containing "mismatch in its core dimension" or "could not be broadcast" means two shapes don't fit together.</p>` },
   ],
   qs: [

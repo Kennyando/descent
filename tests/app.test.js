@@ -56,7 +56,7 @@ test('lesson content is complete', () => {
 test('every file the app needs is saved for offline use', () => {
   const list = Function('self', readFileSync('sw.js', 'utf8') + '; return FILES;')({ addEventListener() {} });
   for (const f of list) if (f !== './') assert.ok(existsSync(f), f);
-  for (const l of lessons) if (l.ex) for (const d of ['exercises', 'solutions']) assert.ok(list.includes(`${d}/${l.ex}.py`), l.ex);
+  for (const l of lessons) if (l.ex) for (const d of ['exercises', 'solutions', 'examples']) assert.ok(list.includes(`${d}/${l.ex}.py`), l.ex);
   for (const f of ['app.js', 'core.js', 'viz.js', 'lessons.js', 'style.css']) assert.ok(list.includes(f), f);
 });
 

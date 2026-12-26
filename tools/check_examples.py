@@ -18,6 +18,11 @@ n = 0
 ns = {"np": np}  # the warm-up examples build on each other
 for part in lessons[0]["parts"]:
     for block in blocks(part["b"]):
+        if block.startswith("FAIL"):  # sample test output, not code
+            continue
+        if "def " in block:
+            exec(block, dict(ns))
+            continue
         for line in block.splitlines():
             code, _, want = line.partition("# →")
             if want:
@@ -52,3 +57,13 @@ for lesson in lessons:
         exec(html.unescape(code), env)
         n += 1
 print(n, "examples checked")
+
+squash = lambda s: re.sub(r"\s+", "", s)  # printed tables wrap over several lines
+for path in sorted((root / "examples").glob("ex*.py")):
+    text = path.read_text(encoding="utf-8")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(text, {})
+    want = re.findall(r"# → (.*)", text)
+    assert want and squash(out.getvalue()) == squash("".join(want)), f"{path.name}:\n{out.getvalue()}\nshown: {want}"
+    print(path.name, "ok,", len(want), "outputs")
