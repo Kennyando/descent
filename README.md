@@ -10,4 +10,4 @@ It has no build step or dependencies. Progress is stored in the browser on each 
 - `exercises/`: starter code to fill in. `solutions/` has the answers
 - `sw.js`: saves everything for offline use. **Raise `VERSION` whenever a file changes**, or installed copies stay on the old one
 
-Run it with `python -m http.server`, and the tests with `npm test`. After editing a solution, delete the matching exercise and run `python tools/make_exercises.py`.
+Run it with `python -m http.server`, and the tests with `npm test`. `python tools/check_examples.py` runs the NumPy code shown in the lessons. After editing a solution, delete the matching exercise and run `python tools/make_exercises.py`.

@@ -11,7 +11,10 @@ def starter(text):
         is_sol = line.endswith("#SOL")
         if is_sol and not hidden:
             indent = line[: len(line) - len(line.lstrip())]
-            out.append(f'{indent}raise NotImplementedError("write your code here, then delete this line")')
+            if indent:
+                out.append(f'{indent}raise NotImplementedError("write your code here, then delete this line")')
+            else:  # a top-level answer such as "a1 = ..."
+                out.append(line.split("=")[0] + "= ...")
         if not is_sol:
             out.append(line)
         hidden = is_sol

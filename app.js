@@ -99,9 +99,10 @@ async function exercise(l, slot) {
   const paint = () => { mark.textContent = load().marks[l.ex]?.v ? 'Done ✓ (undo)' : 'Mark as done'; };
   mark.onclick = () => { save(s => { s.marks[l.ex] = { v: !s.marks[l.ex]?.v, t: Date.now() }; }); paint(); };
   paint();
+  if (l.np) slot.append(html(`<h3>NumPy you need here</h3><dl>${l.np.map(([c, m]) => `<dt><code>${c}</code></dt><dd>${m}</dd>`).join('')}</dl><p><a href="#/l/0">Open the NumPy warm-up</a></p>`));
   slot.append(el('p', { textContent: l.laptop
       ? `Laptop only, because it needs PyTorch. Open exercises/${l.ex}.py.`
-      : `Paste into Pydroid, or open exercises/${l.ex}.py on your laptop. Fill in each TODO and run it. "All checks passed" means you got it.` }),
+      : `Paste into Pydroid, or open exercises/${l.ex}.py on your laptop. Replace each placeholder with your code and run it. "All checks passed" means you got it.` }),
     el('div', { className: 'row' }, copy, mark), el('pre', {}, el('code', { textContent: starter })),
     el('details', {}, el('summary', { textContent: 'Show solution (try first)' }),
       el('pre', {}, el('code', { textContent: solution.replace(/ *#SOL$/gm, '') }))));
@@ -110,7 +111,7 @@ async function exercise(l, slot) {
 function lesson(id) {
   const l = lessons.find(x => x.id === id);
   if (!l) return home();
-  main.append(el('p', { className: 'dim', textContent: `Lesson ${l.id} of ${lessons.length}` }),
+  main.append(el('p', { className: 'dim', textContent: `Lesson ${l.id} of ${lessons.length - 1}` }),
     el('h1', { textContent: l.title }), el('p', { className: 'dim', textContent: l.goal }));
   for (const s of l.parts) {
     main.append(el('h2', { textContent: s.h }), html(s.b));

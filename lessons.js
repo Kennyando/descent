@@ -1,5 +1,49 @@
 // q.opts + q.a (index) = multiple choice. q.a as a list = typed answer. Never reuse or renumber a question id: progress is stored against it.
 export const lessons = [
+{ id: 0, title: 'NumPy warm-up', goal: 'The handful of NumPy tools the exercises use, compared with R.', ex: 'ex00',
+  parts: [
+    { h: 'How to use this lesson', b: `<p>Read it once, do the exercise, then come back when you need to look something up. You don't need to memorise it. Each later exercise also lists the functions it needs.</p><p>In the examples, the text after <code># →</code> is what you get.</p>` },
+    { h: 'Arrays work like R vectors', b: `<p>Maths applies to every element, so you rarely need a loop.</p><pre>v = np.array([100, 400, 250])
+v * 2            # → [200 800 500]
+v - v.mean()     # → [-150.  150.    0.]
+v ** 2           # → [ 10000 160000  62500]</pre><p>Powers use <code>**</code>, not <code>^</code>.</p>` },
+    { h: 'Three traps coming from R', b: `<p><b>Counting starts at 0,</b> and a slice leaves out its end.</p><pre>v[0]             # → 100
+v[0:2]           # → [100 400]
+v[:2]            # → [100 400]
+v[-1]            # → 250</pre><p>In R, <code>v[-1]</code> drops the first item. In Python it means the last item.</p>
+<p><b>Arrays are shared, not copied.</b> After <code>b = a</code>, changing <code>b</code> in place also changes <code>a</code>. Use <code>b = a.copy()</code> to keep a separate version. Exercise 8 depends on this.</p>
+<p><b><code>std()</code> divides by n.</b> R's <code>sd()</code> divides by n − 1, so the answers differ slightly.</p>` },
+    { h: 'Tables, shapes and axis', b: `<p>A 2D array is a table: rows are videos and columns are features. <code>.shape</code> gives (rows, columns).</p><pre>X = np.array([[1, 10], [2, 20], [3, 60]])
+X.shape          # → (3, 2)
+X.shape[0]       # → 3
+X[:, 1]          # → [10 20 60]
+X[0]             # → [ 1 10]
+X.T.shape        # → (2, 3)</pre><p><code>:</code> means "all of them", so <code>X[:, 1]</code> is every row of column 1. <code>.T</code> swaps rows and columns, like <code>t(X)</code> in R.</p>
+<p><b>axis=0 goes down the rows and gives one answer per column.</b> Leave it out to get one answer for the whole table.</p><pre>X.mean(axis=0)   # → [ 2. 30.]
+X.sum(axis=0)    # → [ 6 90]
+X.sum()          # → 96</pre>` },
+    { h: 'Matrix multiplication: @', b: `<p><code>*</code> multiplies matching elements. <code>@</code> is R's <code>%*%</code>: for each row, multiply by the weights and add up.</p><pre>w = np.array([2, 0.5])
+X @ w            # → [ 7. 14. 36.]</pre><p>The first row is 1×2 + 10×0.5 = 7. The inner sizes must match: (3, <b>2</b>) @ (<b>2</b>,) gives (3,).</p>` },
+    { h: 'Broadcasting: different shapes together', b: `<p>If you combine a table with one value per column, NumPy repeats that row for every row of the table. That is how you scale all the features in one line:</p><pre>X - X.mean(axis=0)   # subtracts each column's own mean</pre>` },
+    { h: 'Filtering with True and False', b: `<pre>v > 200          # → [False  True  True]
+v[v > 200]       # → [400 250]
+(v > 200) * 1    # → [0 1 1]</pre><p>True counts as 1 and False as 0. Exercise 7 uses this to switch off the gradient where ReLU is off.</p>` },
+    { h: 'R to NumPy', b: `<table><tr><th>R</th><th>NumPy</th></tr>
+<tr><td><code>c(1, 2)</code></td><td><code>np.array([1, 2])</code></td></tr><tr><td><code>A %*% B</code></td><td><code>A @ B</code></td></tr><tr><td><code>t(A)</code></td><td><code>A.T</code></td></tr>
+<tr><td><code>dim(A)</code></td><td><code>A.shape</code></td></tr><tr><td><code>colMeans(A)</code></td><td><code>A.mean(axis=0)</code></td></tr><tr><td><code>cbind(a, b)</code></td><td><code>np.column_stack([a, b])</code></td></tr>
+<tr><td><code>diag(3)</code></td><td><code>np.eye(3)</code></td></tr><tr><td><code>solve(A, b)</code></td><td><code>np.linalg.solve(A, b)</code></td></tr><tr><td><code>which.min(v)</code></td><td><code>np.argmin(v)</code> (from 0)</td></tr>
+<tr><td><code>order(v)</code></td><td><code>np.argsort(v)</code> (from 0)</td></tr><tr><td><code>pmax(0, v)</code></td><td><code>np.maximum(0, v)</code></td></tr><tr><td><code>rnorm(5)</code></td><td><code>rng.normal(size=5)</code></td></tr><tr><td><code>sample(5)</code></td><td><code>rng.permutation(5)</code> (0 to 4)</td></tr></table>
+<p><code>rng</code> is a random generator you make once with <code>rng = np.random.default_rng(0)</code>. The 0 is the seed, like <code>set.seed(0)</code>.</p>` },
+    { h: 'When something breaks', b: `<p>Print the shapes first: <code>print(X.shape, w.shape)</code>. An error containing "mismatch in its core dimension" or "could not be broadcast" means two shapes don't fit together.</p>` },
+  ],
+  qs: [
+    { id: '0a', q: '<p>What does this print?</p><pre>v = np.array([5, 6, 7, 8])\nprint(v[1:3].sum())</pre>', a: ['13'], why: 'Positions 1 and 2 are 6 and 7. Counting starts at 0 and the end of the slice is left out.' },
+    { id: '0b', q: '<p><code>X</code> has shape (100, 4). What is the shape of <code>X.mean(axis=0)</code>?</p>', opts: ['(4,)', '(100,)', '(100, 4)', 'A single number'], a: 0, why: 'axis=0 goes down the rows, leaving one mean per column.' },
+    { id: '0c', q: '<p>Which is the NumPy version of R\'s <code>A %*% B</code>?</p>', opts: ['<code>A @ B</code>', '<code>A * B</code>', '<code>A.T</code>', '<code>A % B</code>'], a: 0, why: '<code>*</code> only multiplies matching elements.' },
+    { id: '0d', q: '<p>What does this print?</p><pre>a = np.array([1, 2])\nb = a\nb += 10\nprint(a[0])</pre>', a: ['11'], why: '<code>b</code> is the same array as <code>a</code>, and <code>+=</code> changes it in place. <code>b = a.copy()</code> would have kept <code>a</code> safe.' },
+    { id: '0e', q: '<p>What does this print?</p><pre>v = np.array([3, -1, 4])\nprint((v > 0).sum())</pre>', a: ['2'], why: 'The comparison gives [True, False, True], and True counts as 1.' },
+    { id: '0f', q: '<p><code>X</code> is (50, 3) and <code>e</code> is (50,). Which one runs and gives one number per feature?</p>', opts: ['<code>X.T @ e</code>', '<code>X @ e</code>', '<code>X * e</code>', '<code>e.T @ X.T</code>'], a: 0, why: '(3, 50) @ (50,) gives (3,). This exact step is in the gradient formula.' },
+  ] },
 { id: 1, title: 'What you already know', goal: 'A quick check on the BT1101 ideas that deep learning is built from.',
   parts: [
     { h: 'You are closer than you think', b: `<p>A neural network is many small regressions stacked together. You have already met most of the parts, in R and under different names.</p>
@@ -21,6 +65,7 @@ export const lessons = [
   ] },
 
 { id: 2, title: 'Regression as a model that learns', goal: 'See linear regression as three parts: a model, a loss and a way to improve.', ex: 'ex02',
+  np: [['X @ w', 'multiply each row by the weights and add up'], ['np.mean(v)', 'average of all the elements'], ['np.ones(4)', '[1. 1. 1. 1.]'], ['np.column_stack([X, np.ones(len(X))])', 'X with a column of ones added on the right'], ['np.linalg.lstsq(A, y, rcond=None)[0]', 'the least-squares coefficients, like lm() in R'], ['v[:-1]', 'everything except the last item'], ['v[-1]', 'the last item']],
   parts: [
     { h: 'Every model has the same three parts', b: `<p><b>Model:</b> turns inputs into a prediction, using adjustable numbers called parameters.</p><p class="eq">ŷ = w₁x₁ + w₂x₂ + … + b</p>
 <p><b>Loss:</b> one number for how wrong the predictions are. Lower is better. For regression we usually use mean squared error.</p><p class="eq">MSE = average of (ŷ − y)²</p>
@@ -38,6 +83,7 @@ export const lessons = [
   ] },
 
 { id: 3, title: 'Ridge and overfitting', goal: 'Control a flexible model by charging it for large weights.', ex: 'ex03',
+  np: [['X.mean(axis=0)', 'mean of each column'], ['X.std(axis=0)', 'standard deviation of each column'], ['n, k = X.shape', 'n rows and k columns'], ['X.T @ X', 'a (k, k) table from the (n, k) data'], ['np.eye(3)', '3 × 3 table with ones on the diagonal'], ['np.linalg.solve(A, c)', 'the w for which A @ w equals c'], ['np.argmin(v)', 'position of the smallest value']],
   parts: [
     { h: 'Flexible models memorise', b: `<p>With enough parameters, a model can pass through every training point, noise included. The clue is often very large weights that cancel each other out between the points.</p>` },
     { h: 'Ridge adds a price', b: `<p class="eq">loss = MSE + λ × (w₁² + w₂² + …)</p><p>λ (lambda) sets the price. With λ = 0 you get ordinary regression. As λ grows, the weights shrink towards zero and the curve gets smoother. Too large, and the model underfits.</p>
@@ -55,6 +101,7 @@ export const lessons = [
   ] },
 
 { id: 4, title: 'Gradient descent', goal: 'Learn parameters by repeatedly stepping downhill.', ex: 'ex04',
+  np: [['X @ w + b - y', 'the error for every row'], ['X.T @ e', 'one total per feature: feature × error, added up'], ['e.mean()', 'average error'], ['len(y)', 'number of rows']],
   parts: [
     { h: 'Why not use a formula?', b: `<p>Linear regression has an exact formula for the best weights. Neural networks do not. So we start somewhere and improve step by step.</p>` },
     { h: 'The rule', b: `<p>The <b>gradient</b> is the slope of the loss for each parameter. It points uphill, so step the other way:</p><p class="eq">w ← w − η × ∂L/∂w</p><p>η (eta) is the <b>learning rate</b>, or step size. Near the bottom the slope gets small, so the steps shrink by themselves.</p>` },
@@ -71,6 +118,7 @@ export const lessons = [
   ] },
 
 { id: 5, title: 'A single neuron', goal: 'Turn regression into a neuron by adding an activation.', ex: 'ex05',
+  np: [['np.exp(-z)', 'e to the power −z, for each element'], ['np.log(p)', 'natural log of each element'], ['np.mean(v)', 'average'], ['X.T @ (p - y)', 'one total per feature']],
   parts: [
     { h: 'Two steps', b: `<p class="eq">z = w₁x₁ + w₂x₂ + b, then a = f(z)</p><p>The first step is linear regression. The second passes the result through an <b>activation function</b> f. If f is the sigmoid, you have logistic regression. So you already know a one-neuron network.</p>` },
     { h: 'What w and b do', b: `<p>The weight sets how sharp the switch is, and in which direction. The bias shifts where it happens.</p>`, viz: 'neuron' },
@@ -87,6 +135,7 @@ export const lessons = [
   ] },
 
 { id: 6, title: 'Multi-layer networks', goal: 'Stack neurons so the model can learn curves and interactions.', ex: 'ex06',
+  np: [['np.maximum(0, z)', 'swaps every negative for 0. Not np.max, which returns one number'], ['rng.normal(0, 0.1, (4, 8))', '4 × 8 random numbers, mean 0, sd 0.1'], ['np.zeros(8)', 'eight zeros'], ['W.size', 'how many numbers are in W'], ['sum(p.size for p in params)', 'adds up the sizes of several arrays']],
   parts: [
     { h: 'A layer is many neurons side by side', b: `<p>Each neuron in a layer sees the same inputs but has its own weights. Stack the weights into a matrix and the whole layer is one line:</p><pre>H = np.maximum(0, X @ W1 + b1)   # hidden layer
 y_hat = H @ W2 + b2              # output layer</pre><p>A network like this is a <b>multi-layer perceptron</b> (MLP).</p>` },
@@ -105,6 +154,7 @@ y_hat = H @ W2 + b2              # output layer</pre><p>A network like this is a
   ] },
 
 { id: 7, title: 'Backpropagation', goal: 'Find every gradient in one backward pass, using the chain rule.', ex: 'ex07',
+  np: [['W.T', 'rows and columns swapped'], ['(Z > 0)', 'True where the unit is on. Multiplying by it keeps or zeroes a value'], ['d.sum(axis=0)', 'total of each column'], ['A * B', 'element by element, same shapes'], ['A @ B', 'matrix multiplication'], ['zip(params, grads)', 'loops over two lists in pairs']],
   parts: [
     { h: 'The problem', b: `<p>Gradient descent needs ∂L/∂w for every weight. You could nudge each weight and measure the loss, but a network with a million weights would need a million extra runs per step.</p>` },
     { h: 'The chain rule', b: `<p>If w affects z, z affects a, and a affects L, multiply the local slopes along the path:</p><p class="eq">∂L/∂w = ∂L/∂a × ∂a/∂z × ∂z/∂w</p><p>Work from the loss backwards and each step reuses the one before. That is all backpropagation is.</p>` },
@@ -132,6 +182,7 @@ gb1 = d_hid.sum(axis=0)</pre><p>Two checks: each gradient has the <b>same shape 
   ] },
 
 { id: 8, title: 'Training well', goal: 'Use batches, learning rates and early stopping to get a model that works on new data.', ex: 'ex08',
+  np: [['rng.permutation(10)', 'the numbers 0 to 9 in random order'], ['range(0, 10, 4)', '0, 4, 8: where each batch starts'], ['order[4:8]', 'items 4 to 7. Going past the end is safe'], ['weights.copy()', 'a separate copy that later updates cannot change']],
   parts: [
     { h: 'Mini-batches', b: `<p>Computing the gradient on all the data for every step is slow. Instead, shuffle the rows, cut them into <b>batches</b>, and take one step per batch. One pass through all the data is an <b>epoch</b>.</p>`, viz: 'batch' },
     { h: 'Adam', b: `<p>Plain gradient descent uses one learning rate for everything. <b>Adam</b> adapts the step size for each parameter and smooths out noisy gradients. It is a good default. Start with a learning rate of 0.001.</p>` },
@@ -181,6 +232,7 @@ for epoch in range(100):
   ] },
 
 { id: 10, title: 'Designing your YouTube predictor', goal: 'Turn "will this video do well?" into a target, features and a fair test.', ex: 'ex10',
+  np: [['np.interp(1, [0, 2], [0, 100])', '50.0: reads a value off the straight line between known points'], ['np.r_[0, ages]', 'ages with a 0 added at the front'], ['np.nan', 'a missing value, like NA in R'], ['np.median(v)', 'middle value'], ['np.log2(v)', 'log base 2'], ['np.argsort(times)', 'positions that would sort the array, like order() in R'], ['order[:a], order[a:b], order[b:]', 'three pieces: start, middle and end']],
   parts: [
     { h: 'Pick the target carefully', b: `<p>If you predict raw views, the model mostly learns which channels are big. Compare each video with what is normal for its channel instead:</p><p class="eq">target = log₂(views at 24 h ÷ channel's usual views at 24 h)</p><p>0 means normal, 1 means double and −1 means half. The log stops one viral video from dominating the loss.</p>`, viz: 'target' },
     { h: 'Only use what you know at upload', b: `<p><b>Fine:</b> title, length, upload hour and day, format, and the channel's <i>earlier</i> results.</p><p><b>Leakage:</b> likes, comments, or a channel median that includes this video or later ones. Those would look great in testing and be missing when you need a real prediction.</p>
